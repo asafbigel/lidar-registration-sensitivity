@@ -1,0 +1,10 @@
+diff --git a/geotransformer/extensions/common/torch_helper.h b/geotransformer/extensions/common/torch_helper.h
+--- a/geotransformer/extensions/common/torch_helper.h
++++ b/geotransformer/extensions/common/torch_helper.h
+@@ -1,6 +1,5 @@
+ #pragma once
+ 
+-#include <ATen/cuda/CUDAContext.h>
+ #include <torch/extension.h>
+ 
+ #define CHECK_CUDA(x)                                                         \
