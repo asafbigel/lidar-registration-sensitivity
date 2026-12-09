@@ -1,0 +1,374 @@
+{
+  "primary": {
+    "seed": 20261101,
+    "shared_point_limit": 20000,
+    "voxel_size_m": 0.5,
+    "crop_radius_m": 80.0,
+    "max_sensor_range_m": 60.0,
+    "min_points": 200,
+    "overlap_thresholds_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "translation_m": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "yaw_deg": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "directions": 3,
+    "local": {
+      "max_iterations": 50,
+      "max_correspondence_distance_m": 3.0,
+      "neighbors": 20,
+      "threads": 1
+    },
+    "reference": {
+      "min_overlap": 0.1,
+      "min_inliers": 100,
+      "max_translation_m": 2.0,
+      "max_rotation_deg": 5.0,
+      "max_hessian_condition": 1000000000000.0
+    },
+    "fpfh": {
+      "normal_radius_factor": 2.0,
+      "feature_radius_factor": 5.0,
+      "correspondence_factor": 2.0,
+      "max_iterations": 50000,
+      "confidence": 0.999
+    },
+    "learned": {
+      "timeout_s": 600,
+      "point_limit": 20000,
+      "attention_chunk_size": 64,
+      "deterministic": true,
+      "neighbor_limits": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "additional_prior_shift_m": 0
+  },
+  "gate1.5": {
+    "seed": 20261101,
+    "shared_point_limit": 20000,
+    "voxel_size_m": 0.5,
+    "crop_radius_m": 80.0,
+    "max_sensor_range_m": 60.0,
+    "min_points": 200,
+    "overlap_thresholds_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "translation_m": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "yaw_deg": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "directions": 3,
+    "local": {
+      "max_iterations": 50,
+      "max_correspondence_distance_m": 1.5,
+      "neighbors": 20,
+      "threads": 1
+    },
+    "reference": {
+      "min_overlap": 0.1,
+      "min_inliers": 100,
+      "max_translation_m": 2.0,
+      "max_rotation_deg": 5.0,
+      "max_hessian_condition": 1000000000000.0
+    },
+    "fpfh": {
+      "normal_radius_factor": 2.0,
+      "feature_radius_factor": 5.0,
+      "correspondence_factor": 2.0,
+      "max_iterations": 50000,
+      "confidence": 0.999
+    },
+    "learned": {
+      "timeout_s": 600,
+      "point_limit": 20000,
+      "attention_chunk_size": 64,
+      "deterministic": true,
+      "neighbor_limits": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "additional_prior_shift_m": 0
+  },
+  "gate6": {
+    "seed": 20261101,
+    "shared_point_limit": 20000,
+    "voxel_size_m": 0.5,
+    "crop_radius_m": 80.0,
+    "max_sensor_range_m": 60.0,
+    "min_points": 200,
+    "overlap_thresholds_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "translation_m": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "yaw_deg": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "directions": 3,
+    "local": {
+      "max_iterations": 50,
+      "max_correspondence_distance_m": 6.0,
+      "neighbors": 20,
+      "threads": 1
+    },
+    "reference": {
+      "min_overlap": 0.1,
+      "min_inliers": 100,
+      "max_translation_m": 2.0,
+      "max_rotation_deg": 5.0,
+      "max_hessian_condition": 1000000000000.0
+    },
+    "fpfh": {
+      "normal_radius_factor": 2.0,
+      "feature_radius_factor": 5.0,
+      "correspondence_factor": 2.0,
+      "max_iterations": 50000,
+      "confidence": 0.999
+    },
+    "learned": {
+      "timeout_s": 600,
+      "point_limit": 20000,
+      "attention_chunk_size": 64,
+      "deterministic": true,
+      "neighbor_limits": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "additional_prior_shift_m": 0
+  },
+  "voxel1": {
+    "seed": 20261101,
+    "shared_point_limit": 20000,
+    "voxel_size_m": 1.0,
+    "crop_radius_m": 80.0,
+    "max_sensor_range_m": 60.0,
+    "min_points": 200,
+    "overlap_thresholds_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "translation_m": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "yaw_deg": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "directions": 3,
+    "local": {
+      "max_iterations": 50,
+      "max_correspondence_distance_m": 3.0,
+      "neighbors": 20,
+      "threads": 1
+    },
+    "reference": {
+      "min_overlap": 0.1,
+      "min_inliers": 100,
+      "max_translation_m": 2.0,
+      "max_rotation_deg": 5.0,
+      "max_hessian_condition": 1000000000000.0
+    },
+    "fpfh": {
+      "normal_radius_factor": 2.0,
+      "feature_radius_factor": 5.0,
+      "correspondence_factor": 2.0,
+      "max_iterations": 50000,
+      "confidence": 0.999
+    },
+    "learned": {
+      "timeout_s": 600,
+      "point_limit": 20000,
+      "attention_chunk_size": 64,
+      "deterministic": true,
+      "neighbor_limits": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "additional_prior_shift_m": 0
+  },
+  "cap10k": {
+    "seed": 20261101,
+    "shared_point_limit": 10000,
+    "voxel_size_m": 0.5,
+    "crop_radius_m": 80.0,
+    "max_sensor_range_m": 60.0,
+    "min_points": 200,
+    "overlap_thresholds_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "translation_m": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "yaw_deg": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "directions": 3,
+    "local": {
+      "max_iterations": 50,
+      "max_correspondence_distance_m": 3.0,
+      "neighbors": 20,
+      "threads": 1
+    },
+    "reference": {
+      "min_overlap": 0.1,
+      "min_inliers": 100,
+      "max_translation_m": 2.0,
+      "max_rotation_deg": 5.0,
+      "max_hessian_condition": 1000000000000.0
+    },
+    "fpfh": {
+      "normal_radius_factor": 2.0,
+      "feature_radius_factor": 5.0,
+      "correspondence_factor": 2.0,
+      "max_iterations": 50000,
+      "confidence": 0.999
+    },
+    "learned": {
+      "timeout_s": 600,
+      "point_limit": 20000,
+      "attention_chunk_size": 64,
+      "deterministic": true,
+      "neighbor_limits": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "additional_prior_shift_m": 0
+  },
+  "prior10": {
+    "seed": 20261101,
+    "shared_point_limit": 20000,
+    "voxel_size_m": 0.5,
+    "crop_radius_m": 80.0,
+    "max_sensor_range_m": 60.0,
+    "min_points": 200,
+    "overlap_thresholds_m": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "translation_m": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "yaw_deg": [
+      0,
+      2,
+      5,
+      10,
+      20
+    ],
+    "directions": 3,
+    "local": {
+      "max_iterations": 50,
+      "max_correspondence_distance_m": 3.0,
+      "neighbors": 20,
+      "threads": 1
+    },
+    "reference": {
+      "min_overlap": 0.1,
+      "min_inliers": 100,
+      "max_translation_m": 2.0,
+      "max_rotation_deg": 5.0,
+      "max_hessian_condition": 1000000000000.0
+    },
+    "fpfh": {
+      "normal_radius_factor": 2.0,
+      "feature_radius_factor": 5.0,
+      "correspondence_factor": 2.0,
+      "max_iterations": 50000,
+      "confidence": 0.999
+    },
+    "learned": {
+      "timeout_s": 600,
+      "point_limit": 20000,
+      "attention_chunk_size": 64,
+      "deterministic": true,
+      "neighbor_limits": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "additional_prior_shift_m": 10
+  }
+}

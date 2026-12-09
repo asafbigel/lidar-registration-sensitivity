@@ -1,0 +1,20 @@
+{
+  "name": "Munich · TUM-MLS-2016",
+  "mode": "tables",
+  "description": "Two scanners at one instant are registered to a Bavarian airborne map. A simulated position prior fixes an 80 m crop. Each method sees the same prepared points.",
+  "protocol": "The crop uses an earlier trajectory position rounded to 10 m. Clouds use 0.5 m voxels and at most 20,000 points each. The local budget is 50 iterations with a nominal 3 m gate. Zero initializes the reference and is excluded from recovery rates.",
+  "limits": "All sites had prior scanner-1 scoring. The historical split contains 29 embargo sites and three test sites. Nearby crops overlap. The results describe this route and cannot establish performance in independent geography.",
+  "exclude": [
+    "02616"
+  ],
+  "exclusion_reason": "This site contributed to the elevation calibration. Removing it checks sensitivity to shared membership. The shared map calibration remains.",
+  "notes": "Geo uses the KITTI model with memory adaptations and native LGR. Normalized native changes the input geometry and retains LGR. Both Plus paths use a gravity-constrained solver, 32 refinements per eligible pair and the same rejection rule. Compute and match distributions differ.",
+  "expected": {
+    "sites": 32,
+    "primary_trials": 8624,
+    "total_trials": 19424,
+    "global_rows": 360
+  },
+  "provenance": "November 25 extension · archived decisions · base f9e74a4",
+  "settings_note": "For VGICP, same-cell lookup at 0.5 m bounds distances below 0.87 m. All three tested gates exceed that bound."
+}

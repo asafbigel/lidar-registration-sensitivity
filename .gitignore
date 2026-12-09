@@ -26,3 +26,13 @@ third_party/
 weights/
 build/
 dist/
+
+# Local report inputs, environments and generated outputs
+node_modules/
+reporting/reports/
+reporting/qa/
+reporting/.building-*/
+!reporting/package.json
+!reporting/munich.json
+!configs/settings.json
+!published/report.pdf

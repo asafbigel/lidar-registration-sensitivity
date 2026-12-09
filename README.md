@@ -1,5 +1,16 @@
 # Initial-Pose Sensitivity in Classical and Learned Ground-to-Airborne LiDAR Registration
 
+## Read the results
+
+[View the 23-page PDF](published/report.pdf) · [Download the interactive HTML](https://github.com/asafbigel/lidar-registration-sensitivity/releases/download/reports-20261209/munich.html) · [All release files](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/reports-20261209)
+
+Sign in to GitHub, download the HTML and open it locally. It works offline. The 21 chapters include charts, underlying tables and CSV downloads. The PDF is a results report. The [verification record](published/SUBMISSION_VERIFICATION.md) documents the earlier audited revision and its limitations.
+
+For a single download choose **munich_report_bundle.zip**. It includes the reporting code, prepared results and rendered report. See [reporting setup and dataset switching](reporting/README.md) for one-command builds. The [earlier release](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/research-results-20261209) remains available.
+
+Keep site-level material private. Raw clouds, restricted scene overlays, workstation logs, credentials, weights and the authorized replay archive are excluded. Rebuilding the report from the supplied tables works without the original workstation. Replaying archived poses requires separate data access. Fresh GPU execution and installation on another machine remain unverified.
+
+
 Research code for Deep Learning for 3D Computer Vision, Hebrew University of Jerusalem.
 
 How far can a local registration method move from an initial guess and still recover its reference pose? Can classical or learned coarse registration rescue failed starts? This repository contains the Munich experiment, its evaluation code, and selected earlier implementations used by the custom solver.
@@ -65,4 +76,24 @@ Each fresh run records its own outputs and failures. The replay command evaluate
 - summarize.py regenerates additional summaries from local.csv and coarse.csv in a working copy of the archive's audit directory.
 - [Attribution and data access](THIRD_PARTY.md) describes external dependencies.
 
-The Git repository excludes observations, experiment outputs, logs, weights and local environments. Full replay requires the separate archive. The original data preparation and optional historical extensions have additional dependencies. No clean-machine or cross-GPU equivalence is claimed.
+The source tree includes selected rendered results. The release carries derived tables separately. Full replay requires the separate archive. The original data preparation and optional historical extensions have additional dependencies. No clean-machine or cross-GPU equivalence is claimed.
+
+## December verification
+
+Use the extracted authorized core archive as documented above. The next two CPU tools read saved poses. Each creates a new output directory. Run with assertions enabled, using requirements-replay.txt.
+
+```bash
+E="$LIDAR_ARCHIVE/study/final_evaluation/course_extension_20261125"
+python export_tables.py "$E" ../supplementary
+python review.py "$E" ../diagnostics
+```
+
+The export produces local, coarse, degradation, matched_sensitivity and rescue CSV files. Sort by keys before comparing across filesystems. Review checks final matrices and success counts, compares references, and draws matched heatmaps. Only use self_T0 on eligible rows and plane_T0 on plane-eligible rows for inferential summaries. All-site rows diagnose selection. A missing final decision counts as a failed recovery. The zero start is excluded.
+
+Configuration is executable in study/final_evaluation/course_extension_20261125/common.py and study/src/lidar_study/approved_study.py. The frozen selection, schedule, inputs, labels, logs and decisions live in the restricted archive. Preserve their hashes. Use clean directories because historical runners may reuse existing outputs. Use replay.py for relocation. Do not execute historical drivers against the archive in place. The survey and raw mapping pipeline have additional local prerequisites. The tested scope is CPU replay and one prepared FPFH pair on the study workstation. No fresh GPU or clean machine replication is claimed.
+
+The path-free configs/settings.json snapshot documents the six settings. The drivers read Python configuration. Site selection, per-site prior, perturbation seed offset and additional Plus parameters live in select_sites.py, prepare.py, local_grid.py and analysis/*/consensus.py. For exact historic membership use the authorized sites.json and schedule.json. The snapshot is descriptive. Native labels refer to the pose estimator with the documented adapter. The review and export scripts were added during the audit.
+
+## Composite arms
+
+See [PLUS.md](PLUS.md) for FPFH Plus, GeoTransformer Plus and Normalized Native. The final verification copy adds run_plus.py and this guide outside the base Git commit.
