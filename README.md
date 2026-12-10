@@ -1,19 +1,76 @@
 # Initial-Pose Sensitivity in Classical and Learned Ground-to-Airborne LiDAR Registration
 
-## Read the results
+Research project for Deep Learning for 3D Computer Vision, Hebrew University of Jerusalem.
 
-[View the 23-page PDF](published/report.pdf) · [Download the interactive HTML](https://github.com/asafbigel/lidar-registration-sensitivity/releases/download/reports-20261209/munich.html) · [All release files](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/reports-20261209)
+[Read the PDF](published/report.pdf) · [Download the scrolling report](https://github.com/asafbigel/lidar-registration-sensitivity/releases/download/reports-20261209/munich.html) · [Download code, tables and figures](https://github.com/asafbigel/lidar-registration-sensitivity/releases/download/reports-20261209/munich_report_bundle.zip) · [Rebuild the report](reporting/README.md)
 
-Sign in to GitHub, download the HTML and open it locally. It works offline. The 21 chapters include charts, underlying tables and CSV downloads. The PDF is a results report. The [verification record](published/SUBMISSION_VERIFICATION.md) documents the earlier audited revision and its limitations.
+Open the downloaded HTML locally. It works offline and includes downloadable data for each of the 21 figures.
 
-For a single download choose **munich_report_bundle.zip**. It includes the reporting code, prepared results and rendered report. See [reporting setup and dataset switching](reporting/README.md) for one-command builds. The [earlier release](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/research-results-20261209) remains available.
+## Results
 
-Keep site-level material private. Raw clouds, restricted scene overlays, workstation logs, credentials, weights and the authorized replay archive are excluded. Rebuilding the report from the supplied tables works without the original workstation. Replaying archived poses requires separate data access. Fresh GPU execution and installation on another machine remain unverified.
+**Point-to-plane ICP and GICP recovered about half of the matched starts.** With no injected yaw error, point-to-plane ICP recovered 54 of 60 starts at a 5 m offset, 15 of 60 at 10 m and none at 20 m. Both multi-proposal pipelines recovered **7 of 30 eligible sites**, with only three successes in common.
 
+The Munich study covers 32 sites, 8,624 nonzero local trials in the primary setting and 19,424 across all settings. Recovery requires **3D translation error below 1 m and absolute yaw error below 5°**. Local rates count perturbed starts. Coarse registration counts each fixed scan and map pair once.
 
-Research code for Deep Learning for 3D Computer Vision, Hebrew University of Jerusalem.
+### Local recovery on the same starts
 
-How far can a local registration method move from an initial guess and still recover its reference pose? Can classical or learned coarse registration rescue failed starts? This repository contains the Munich experiment, its evaluation code, and selected earlier implementations used by the custom solver.
+All four reference poses passed screening at 20 sites. Each method faced the same **1,344 starts** there. The shared plane column uses one point-to-plane reference per site. The own column measures return to each method’s zero-perturbation pose. Georeference measures agreement with the supplied map alignment. Independent survey accuracy remains unknown.
+
+| Method | Shared plane | Own | Georeference | Own and converged |
+|---|---:|---:|---:|---:|
+| Point ICP | 523 (38.9%) | 519 | 481 | 246 |
+| Point-to-plane ICP | 700 (52.1%) | 700 | 656 | 623 |
+| GICP | 692 (51.5%) | 692 | 655 | 684 |
+| VGICP | 247 (18.4%) | 252 | 223 | 182 |
+
+The plane-reference difference between point-to-plane ICP and GICP was eight starts, or 0.6 percentage points. An illustrative 95% paired bootstrap interval across six spatial blocks spans −4.9 to +4.6 percentage points. The ordering is uncertain.
+
+![Recovery by initial translation and yaw for all four local methods](published/figures/grid.png)
+
+Darker cells indicate higher recovery. The blank origin supplies the reference and is excluded. A measured zero means every tested start in that cell missed.
+
+<details>
+<summary>Translation-only curves and solver diagnostics</summary>
+
+![Recovery as horizontal offset increases with yaw held fixed](published/figures/distance.png)
+
+- **ICP convergence.** Of 519 returns to the method’s own reference, 246 also met the solver stopping criterion. The other 273 reached the last allowed iteration.
+- **VGICP search.** With 0.5 m voxels, the implementation searches the containing cell. Its diagonal is below 0.87 m. All three correspondence gates exceed that distance. The 540 matched final poses were identical at 1.5, 3 and 6 m. Changing voxel size also changes sampling and can move the reference.
+
+</details>
+
+### Coarse initialization and refinement
+
+Thirty sites passed the plane-reference screen. The table reports final outcomes after refinement. Missing solutions and rejected poses count as misses. Time is the median descriptor plus solver time per eligible pair, excluding pair preparation.
+
+| Pipeline | Accepted poses | Shared plane | Georeference | Median seconds |
+|---|---:|---:|---:|---:|
+| FPFH + RANSAC | 23 | 0/30 | 0/30 | 3.24 |
+| GeoTransformer native | 30 | 0/30 | 0/30 | 7.11 |
+| Normalized native | 30 | 3/30 | 3/30 | 4.88 |
+| FPFH Plus | 13 | 7/30 | 6/30 | 8.18 |
+| GeoTransformer Plus | 12 | 7/30 | 7/30 | 8.38 |
+
+![Recovered sites, accepted misses and decisions without an accepted pose](published/figures/decisions.png)
+
+- **Native estimation.** GeoTransformer uses KITTI weights, a memory adapter and the upstream Local-to-Global Registration estimator. Normalized native changes the input frame and scale while retaining that estimator. Both paths apply one plane ICP refinement.
+- **Matched search budget.** Each Plus pipeline refines 32 candidates per eligible site, or 960 refinements in total, with the same ambiguity rule. Features, sampling weights and actual compute differ. Each method recovered four sites the other missed. The results do not establish a learned advantage.
+- **Shuffled matches.** Geo Plus recovered 3/8 sites with intact correspondences and 2/8 after one target permutation. The control retains network-selected points and geometric search. It cannot isolate the network’s causal contribution.
+
+### Scope and sensitivity
+
+All 32 sites come from a previously analysed route. The earlier scanner survey labelled 29 as spatial buffers and three as test. All had prior scanner-1 scoring. Nearby sites share map geometry, so repeated starts provide limited evidence about transfer to a new region.
+
+Excluding scan `02616`, which contributed to elevation calibration, leaves both Plus methods at **7/29** against the plane reference. The local ordering under that reference persists. Against georeferencing, point-to-plane ICP and GICP tie at 627 of 1,276 remaining matched starts.
+
+### Verification and files
+
+The archived replay reproduced **35 CSV tables, two figures and two JSON files byte for byte**. The recorded test run passed 27 tests with zero failures or skips. See the [verification record](published/SUBMISSION_VERIFICATION.md) for versions, commands and remaining checks.
+
+- [Report release](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/reports-20261209) contains the tables, transformations, audit, portable source and checksums.
+- [Earlier results release](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/research-results-20261209) preserves the previous snapshot.
+
+Keep site-level material private. The report can be rebuilt from the supplied tables. Full pose replay requires the separately authorized archive. Raw clouds, restricted scene overlays, workstation logs, credentials and weights are excluded. Fresh GPU execution and installation on another machine remain unverified.
 
 ## Experiment
 
