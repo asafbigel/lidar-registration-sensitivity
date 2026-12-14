@@ -22,7 +22,7 @@ def measure(fn):
 def main():
     if not __debug__:raise RuntimeError('Assertions must be enabled')
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--arm',choices=['local','fpfh','geo'],default='local')
+    p.add_argument('--arm',choices=['local','ndt','fpfh','geo'],default='local')
     p.add_argument('--scan',help='Five digit ID. Default all scheduled sites')
     p.add_argument('--all-settings',action='store_true',help='Include the scheduled sensitivity settings')
     p.add_argument('--repository',type=Path)
@@ -31,6 +31,7 @@ def main():
     a=p.parse_args()
     if not (base/"SHA256.json").is_file():p.error("Set LIDAR_ARCHIVE to an extracted core or main directory")
     jobs=[(r['scan'],s) for r in read_json(src/'schedule.json') if a.scan in (None,r['scan']) for s in r['stages'] if s=='primary' or a.all_settings]
+    if a.arm=='ndt' and a.all_settings:p.error('Use ndt_extension.py for NDT sensitivities')
     if not jobs:p.error('No scheduled pairs')
     manifest=read_json(base/'SHA256.json')
     for i,s in jobs:
@@ -52,8 +53,8 @@ def main():
     local_grid.ROOT=out
     errors=[]
     for i,s in jobs:
-        if a.arm=='local':
-            local_grid.run_site((i,s))
+        if a.arm in ('local','ndt'):
+            local_grid.run_site((i,s), ['ndt'] if a.arm=='ndt' else local_grid.LOCAL_TYPES)
             row=read_json(out/'local'/s/(i+'.json'))
             if any('failure' in v for m in row['methods'].values() for v in m['rows']):errors.append((i,s))
             continue

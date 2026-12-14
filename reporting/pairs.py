@@ -99,7 +99,12 @@ def run(d, cfg, out):
         return X is not None and err(A, X)["success_1m_5deg"]
 
     for i in ids:
-        lg.run_site((i, "primary"))
+        lg.run_site(
+            (i, "primary"),
+            [*lg.LOCAL_TYPES, "ndt"]
+            if cfg.get("include_ndt", False)
+            else lg.LOCAL_TYPES,
+        )
         q = read(raw / "local/primary" / f"{i}.json")
         M = q["methods"]
         G = q["G"]
@@ -225,6 +230,25 @@ def run(d, cfg, out):
     # Denominators are conditional on the explicitly named reference.
     l = pd.DataFrame(L)
     c = pd.DataFrame(C)
+    if cfg.get("include_ndt", False):
+        four = c[c.method != "ndt"].copy()
+        four = four[four.groupby("scan").eligible.transform("all")]
+        rows = []
+        for cohort, frame in [("original_four", four), ("paired_five", c[c.common])]:
+            for method, v in frame.groupby("method"):
+                rows.append(
+                    dict(
+                        cohort=cohort,
+                        method=method,
+                        sites=v.scan.nunique(),
+                        n=len(v),
+                        own=v.own.sum(),
+                        plane=v.plane.sum(),
+                        G=v.G.sum(),
+                        converged=v.converged.sum(),
+                    )
+                )
+        pd.DataFrame(rows).to_csv(tables / "cohorts.csv", index=False)
     l[l.eligible].groupby(["stage", "method"]).agg(
         n=("success", "size"),
         sites=("scan", "nunique"),

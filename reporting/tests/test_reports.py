@@ -1,18 +1,19 @@
-import json, sys, subprocess, tempfile, unittest
+import json, os, sys, subprocess, tempfile, unittest
 from pathlib import Path
 import pandas as pd
 
 root = Path(__file__).resolve().parents[1]
+dataset = Path(os.environ.get("MUNICH_TEST_DATASET", root / "datasets/munich"))
 sys.path.insert(0, str(root))
 from story import load
 
 
 class Checks(unittest.TestCase):
     @unittest.skipUnless(
-        (root / "datasets/munich").exists(), "Private Munich tables absent"
+        dataset.exists(), "Private Munich tables absent"
     )
     def test_archived(self):
-        z, p, b, _ = load(root / "datasets/munich/tables")
+        z, p, b, _ = load(dataset / "tables")
         self.assertEqual((len(z), len(p), len(b)), (19424, 8624, 360))
         self.assertEqual(
             p[p.common].groupby("method").plane.sum().to_dict(),
@@ -26,13 +27,13 @@ class Checks(unittest.TestCase):
         )
 
     @unittest.skipUnless(
-        (root / "datasets/munich").exists(), "Private Munich tables absent"
+        dataset.exists(), "Private Munich tables absent"
     )
     def test_duplicate(self):
         with tempfile.TemporaryDirectory() as d:
             for k in ["local_trials", "local_checks"]:
                 f = k + ".csv"
-                v = pd.read_csv(root / "datasets/munich/tables" / f, nrows=1)
+                v = pd.read_csv(dataset / "tables" / f, nrows=1)
                 pd.concat([v, v]).to_csv(Path(d) / f, index=False)
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 load(Path(d))

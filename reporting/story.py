@@ -12,12 +12,13 @@ teal = "#007c77"
 blue = "#3761ae"
 orange = "#ba5025"
 purple = "#805796"
-palette = [orange, teal, blue, purple]
+palette = [orange, teal, blue, purple, "#887008"]
 names = dict(
     icp="Point ICP",
     plane_icp="Plane ICP",
     gicp="GICP",
     vgicp="VGICP",
+    ndt="NDT",
     geo="Geo native",
     fpfh="FPFH",
     geo_plus="Geo Plus",
@@ -79,7 +80,7 @@ def grouped(d, cols, ylabel):
 
 def load(t):
     def rd(k):
-        return pd.read_csv(t / (k + ".csv"), dtype={"scan": str})
+        return pd.read_csv(t / (k + ".csv"), dtype={"scan": str}, low_memory=False)
 
     l, c = rd("local_trials"), rd("local_checks")
     keys = ["stage", "scan", "method", "trial"]
@@ -137,8 +138,8 @@ def load(t):
     )
     p = z[z.stage == "primary"].copy()
     require(
-        set(p.method) == {"icp", "plane_icp", "gicp", "vgicp"},
-        "Expected the four study methods",
+        set(p.method) - {"ndt"} == {"icp", "plane_icp", "gicp", "vgicp"},
+        "Expected the four study methods with optional NDT",
     )
     require(
         len(p) > 0 and not ((p.translation == 0) & (p.yaw == 0)).any(),
@@ -185,7 +186,7 @@ def load(t):
     return z, p, b, rd
 
 
-def render(cfg, out):
+def render(cfg, out, geometry_root=None):
     t = out / "tables"
     charts = out / "figures"
     charts.mkdir()
@@ -207,7 +208,7 @@ def render(cfg, out):
     methods = sorted(
         h.method.unique(), key=lambda k: list(names).index(k) if k in names else 100
     )
-    require(len(methods) <= 4, "This protocol supports up to four local methods")
+    require(len(methods) <= 5, "This protocol supports up to five local methods")
     cols = dict(zip(methods, palette))
     n = len(h) // len(methods)
     sites = h.scan.nunique()
@@ -217,8 +218,35 @@ def render(cfg, out):
     chapters = []
 
     def add(key, section, title, body, f, caption, frame):
-        f.savefig(charts / (key + ".svg"), metadata={"Date": None})
-        f.savefig(charts / (key + ".png"), dpi=175)
+        if cfg.get("name") == "Munich · TUM-MLS-2016" and "ndt" not in methods:
+            from course_report import TITLES
+
+            sample = f"{sites} shared sites · {n:,} starts per method"
+            if key in ("distance", "heading"):
+                sample = f"{sites} sites · {frame['size'].min()}–{frame['size'].max()} starts per method per level"
+            elif key in ("decisions", "initializers", "cost"):
+                sample = f"{q.scan.nunique()} eligible scan–map pairs per pipeline"
+            elif key in ("sites", "quality", "components"):
+                sample = f"{counts['sites']} scheduled sites"
+            elif key == "settings":
+                sample = f"{frame.sites.min()}–{frame.sites.max()} sites · {frame.n.min()}–{frame.n.max()} matched starts per contrast"
+            elif key == "shuffle":
+                sample = f"{len(frame)} paired sites · original and shuffled matches"
+            elif key == "examples":
+                sample = f"{frame.scan.nunique()} selected examples"
+            elif key == "exclusion":
+                sample = "Full sample and exclusion of the calibration scan · see group denominators"
+            elif key == "rescue":
+                sample = (
+                    "Pairs at sites with a local miss · each cell shows its denominator"
+                )
+            f.suptitle(TITLES[key] + "\n" + sample, fontsize=12)
+            from asset_export import save_figure
+
+            save_figure(f, charts, key)
+        else:
+            f.savefig(charts / (key + ".svg"), metadata={"Date": None})
+            f.savefig(charts / (key + ".png"), dpi=175)
         plt.close(f)
         frame.to_csv(t / ("report_" + key + ".csv"), index=False)
         chapters.append(
@@ -230,6 +258,33 @@ def render(cfg, out):
                 caption=caption,
                 frame=frame,
             )
+        )
+
+    if (t / "cohorts.csv").exists():
+        a = rd("cohorts")
+        a = a[a.cohort.isin(["original_four", "paired_five"])].copy()
+        a["rate"] = a.plane / a.n
+        f, ax = fig()
+        v = a.pivot(index="method", columns="cohort", values="rate").reindex(methods)
+        v.index = v.index.map(label)
+        old = a[a.cohort == "original_four"].iloc[0]
+        v.columns = [
+            f"Original four · {old.sites} sites",
+            f"Paired five · {sites} sites",
+        ]
+        v.plot.barh(ax=ax, color=[blue, teal])
+        ax.set(xlim=(0, 1), xlabel="Recovery against the plane reference", ylabel="")
+        ax.xaxis.set_major_formatter(PercentFormatter(1, 0))
+        ax.legend(loc="lower right", fontsize=9)
+        add(
+            "cohorts",
+            "Study extension",
+            "Which starts are comparable?",
+            f"The original comparison retains {old.n:,} starts per method. Requiring an eligible NDT reference leaves {n:,}. The same stored poses are scored in both groups. Changes for the original methods reflect site selection. The following primary local comparisons use the five-way intersection. "
+            + cfg.get("cohort_note", ""),
+            f,
+            "NDT appears only in the extension. Global comparisons retain their original eligibility rule.",
+            a,
         )
 
     def curves(axis, fixed, unit):
@@ -300,7 +355,7 @@ def render(cfg, out):
         .plane.agg(["sum", "size", "mean"])
         .reset_index()
     )
-    f, axes = fig(2, 2)
+    f, axes = fig(2, 3 if len(methods) == 5 else 2)
     cmap = LinearSegmentedColormap.from_list("sea", ["#ecf4f2", "#80c8bb", "#07505a"])
     for ax in axes.flat:
         ax.set_visible(False)
@@ -324,7 +379,7 @@ def render(cfg, out):
                 "—" if np.isnan(x) else f"{x:.0%}",
                 ha="center",
                 va="center",
-                fontsize=10,
+                fontsize=8 if len(methods) == 5 else 10,
                 color="white" if x > 0.69 else ink,
             )
     f.supxlabel("Horizontal offset (m)", fontsize=12)
@@ -335,7 +390,9 @@ def render(cfg, out):
         "Where do both errors matter?",
         f"Darker cells indicate more recovered poses. Each method faces the same {n:,} starts across the grid. A dash means the cell was not scored. A measured zero means every attempt missed.",
         f,
-        "Strict recovery · same plane reference across all four panels",
+        "Strict recovery · same plane reference across all four panels"
+        if len(methods) == 4
+        else "Strict recovery · shared plane reference",
         grid,
     )
     r = (
@@ -359,33 +416,46 @@ def render(cfg, out):
         "references",
         "Reference choice",
         "Which pose counts as recovery?",
-        f"Strict recovery requires 3D translation below 1 m and absolute yaw below 5°. The own reference measures return to each optimiser’s endpoint. The shared plane reference can favour plane ICP. Agreement with supplied georeferencing is a separate measurement.",
+        f"Strict recovery requires 3D translation below 1 m and absolute yaw below 5°. Each method’s own reference measures how closely the solver returns to its original endpoint. The shared plane reference can favor plane ICP. Agreement with supplied georeferencing is a separate measurement.",
         grouped(v, list(v), "Fraction of shared starts"),
-        "All comparisons use identical starts. No independent survey accuracy is inferred.",
+        "All comparisons use identical starts. Absolute accuracy would require an independent survey reference.",
         r.reset_index(),
     )
     paired(h, methods, add)
     uncertainty(h, methods, add)
-    v = (
-        r[["own", "joint", "relaxed"]]
-        .div(n)
-        .rename(
-            columns={
-                "own": "Strict",
-                "joint": "Strict and converged",
-                "relaxed": "Relaxed",
-            }
-        )
+    states = pd.DataFrame(
+        {
+            "Recovered and converged": r.joint,
+            "Recovered, no convergence": r.own - r.joint,
+            "Missed, converged": r.converged - r.joint,
+            "Missed, no convergence": n - r.own - r.converged + r.joint,
+        }
+    )
+    require(
+        states.sum(axis=1).eq(n).all(), "Stopping outcomes must partition all starts"
+    )
+    f, ax = fig()
+    (states / n).rename(index=label).plot.barh(
+        stacked=True, ax=ax, color=[teal, blue, orange, "#cad6d6"]
+    )
+    ax.set(xlabel="Fraction of shared starts", ylabel="", xlim=(0, 1))
+    ax.xaxis.set_major_formatter(PercentFormatter(1, 0))
+    ax.legend(
+        frameon=False,
+        ncol=2,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.12),
+        fontsize=9,
     )
     m = (r.own - r.joint).idxmax()
     add(
         "stopping",
-        "Stopping rule",
-        "Recovery and convergence answer different questions",
-        f"{label(m)} recovered {r.loc[m, 'own']:,} starts against its own reference. Of these, {r.loc[m, 'joint']:,} also met the solver stopping criterion. The relaxed rule uses translation below 2 m and absolute yaw below 10°.",
-        grouped(v, list(v), "Fraction of shared starts"),
-        "Own references · all starts remain in the denominator",
-        r.reset_index(),
+        "Solver diagnostics",
+        "Registration Recovery vs. Solver Convergence",
+        f"{label(m)} recovered {r.loc[m, 'own']} starts against its own reference. Of these, {r.loc[m, 'joint']} met the solver stopping rule. The four segments partition all {n:,} starts per method.",
+        f,
+        "Strict own-reference recovery and the recorded optimizer flag",
+        states.reset_index(),
     )
     f, ax = fig()
     quant = []
@@ -578,7 +648,7 @@ def render(cfg, out):
             note = cfg.get("notes", "")
             if {"geo_plus", "fpfh_plus"} <= set(g.index):
                 both = q.pivot(index="scan", columns="method", values="plane")
-                note += f" Both Plus methods recovered {int((both.geo_plus & both.fpfh_plus).sum())} of the same sites."
+                note += f" The two Plus methods succeeded at {int((both.geo_plus & both.fpfh_plus).sum())} sites in common."
             add(
                 "initializers",
                 "Proposal and refinement",
@@ -663,13 +733,29 @@ def render(cfg, out):
         "local_cost",
         "Local timing",
         "What does a local start cost?",
-        "These measurements cover solver calls on the shared sample. Pair preparation, normal estimation and construction of reusable search structures can add cost outside a warm call.",
+        "These measurements cover solver calls on the shared sample. Pair preparation, normal estimation and construction of reusable search structures can add cost outside a warm call."
+        + (
+            " NDT measures PCL align only. It ran separately with concurrent jobs. Treat timings as descriptive."
+            if "ndt" in methods
+            else ""
+        ),
         f,
         "Local solver time · median and upper tail",
         v.reset_index(),
     )
     if (t / "matched_sensitivity.csv").exists():
         a = rd("matched_sensitivity")
+        a["baseline_percent"] = 100 * a.primary / a.n
+        a["variant_percent"] = 100 * a.variant / a.n
+        a["stage"] = a.stage.replace(
+            {
+                "cap10k": "Point limit · 10,000",
+                "prior10": "Crop center · extra 10 m",
+                "voxel1": "Sampling voxel · 1 m",
+                "gate1.5": "Correspondence gate · 1.5 m",
+                "gate6": "Correspondence gate · 6 m",
+            }
+        )
         a["delta_pp"] = 100 * (a.variant - a.primary) / a.n
         v = a.pivot(index="stage", columns="method", values="delta_pp")[methods]
         f, ax = fig()
@@ -683,9 +769,37 @@ def render(cfg, out):
             "settings",
             "Parameter sensitivity",
             "Which settings change recovery?",
-            "Each contrast holds the eligible site and start set fixed within that comparison. A voxel change can affect sampling, map resolution and the reference itself. " + cfg.get("settings_note", ""),
+            "Each contrast holds the eligible site and start set fixed within that comparison. A voxel change can affect sampling, map resolution and the reference itself. "
+            + cfg.get("settings_note", ""),
             f,
             "Variant minus primary · paired own-reference recovery",
+            a,
+        )
+    if (t / "ndt_sensitivity.csv").exists():
+        a = rd("ndt_sensitivity")
+        f, ax = fig()
+        y = np.arange(len(a))
+        for k, name, color, marker in [
+            ("primary", "Primary", ink, "o"),
+            ("variant", "Variant, own reference", teal, "s"),
+            ("fixed_primary_T0", "Variant, fixed reference", orange, "x"),
+        ]:
+            ax.scatter(a[k] / a.n, y, label=name, color=color, marker=marker, s=65)
+        ax.set(
+            yticks=y,
+            yticklabels=a.stage,
+            xlim=(0, 1),
+            xlabel="Recovery on matched starts",
+        )
+        ax.xaxis.set_major_formatter(PercentFormatter(1, 0))
+        ax.legend(fontsize=9, loc="lower right")
+        add(
+            "ndt_settings",
+            "NDT sensitivity",
+            "How much does the reference move?",
+            "Each row keeps starts with eligible references in both settings. Squares use the variant’s own zero-start pose. Crosses hold the primary NDT reference fixed in scan coordinates. The 4 m cells improve recovery here, but the main comparison retains the historical 3 m setting.",
+            f,
+            "One setting changes at a time. Each row uses its own matched denominator.",
             a,
         )
     if omit:
@@ -740,6 +854,24 @@ def render(cfg, out):
             "Full and reduced samples · references remain fixed",
             a,
         )
+    if (t / "public_ndt.csv").exists():
+        a = rd("public_ndt")
+        f, ax = fig()
+        ax.bar(a.trial, a.translation_error_m, color=teal)
+        ax.axhline(1, ls=":", color=ink)
+        ax.set(
+            ylabel="Translation from NDT reference (m)",
+            xlabel="Injected translation (m) and yaw (degrees)",
+        )
+        add(
+            "public_ndt",
+            "Public three-second sample",
+            "A separate check on one submap",
+            f"At scan {a.scan.iloc[0]}, {int(a.success_1m_5deg.sum())} of {len(a)} nonzero starts returned within 1 m and 5° of the NDT zero-start pose. This checks execution on the public sample. It provides no independent accuracy estimate and contributes no trials to the Munich comparison.",
+            f,
+            "Five-metre submap · one location · dotted line marks the translation threshold",
+            a,
+        )
     findings = [
         f"{label(m)} recovered {int(r.loc[m, 'plane']):,}/{n:,} ({r.loc[m, 'plane'] / n:.1%})"
         for m in r.sort_values("plane", ascending=False).index
@@ -764,6 +896,11 @@ def render(cfg, out):
     h.groupby(["scan", "method"])[
         ["own", "plane", "G", "joint", "relaxed"]
     ].mean().to_csv(t / "report_site_rates.csv")
-    from layout import publish
+    if cfg.get("name") == "Munich · TUM-MLS-2016" and "ndt" not in methods:
+        from course_report import publish
+
+        return publish(cfg, out, chapters, counts, sites, n, geometry_root)
+    else:
+        from layout import publish
 
     publish(cfg, out, chapters, counts, sites, n)

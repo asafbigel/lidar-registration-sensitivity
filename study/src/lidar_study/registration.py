@@ -14,6 +14,8 @@ from .geometry import validate_transform
 from .storage import read_json, write_json
 
 LOCAL_TYPES = {"icp": "ICP", "plane_icp": "PLANE_ICP", "gicp": "GICP", "vgicp": "VGICP"}
+NDT_METHOD = "ndt"
+ALL_LOCAL_TYPES = {**LOCAL_TYPES, NDT_METHOD: "PCL_NDT"}
 
 
 class RegistrationFailure(RuntimeError):
@@ -40,6 +42,8 @@ class LocalRegistration:
     def __init__(self, source: np.ndarray, target: np.ndarray, config: LocalConfig, voxel: float):
         start = time.perf_counter()
         self.config = config
+        self._ndt_inputs = (source,target)
+        self._ndt = None
         self.source, self.target = small_gicp.PointCloud(source), small_gicp.PointCloud(target)
         self.target_tree = small_gicp.KdTree(self.target, num_threads=config.threads)
         source_tree = small_gicp.KdTree(self.source, num_threads=config.threads)
@@ -54,6 +58,11 @@ class LocalRegistration:
 
     def align(self, method: str, initial: np.ndarray) -> Result:
         validate_transform(initial)
+        if method == NDT_METHOD:
+            from .ndt import PCLNDT
+            if self._ndt is None:
+                self._ndt = PCLNDT(*self._ndt_inputs,self.config)
+            return self._ndt.align(initial)
         if method not in LOCAL_TYPES:
             raise ValueError(f"Unknown local method: {method}")
         start = time.perf_counter()

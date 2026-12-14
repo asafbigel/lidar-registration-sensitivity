@@ -10,3 +10,7 @@ The study integrates data preparation, controlled perturbations, experiment orch
 The target uses four tiles (690/691 by 5335/5336), conversion into the local MLS frame and an empirical vertical offset of +0.94911798 m already applied to the aligned mosaic. Do not apply it twice. The calibration set and evaluation set share scan 02616. Report a sensitivity check excluding this scan.
 
 Retain upstream notices and cite the corresponding papers and data providers. No blanket redistribution license is assigned by this repository.
+
+### Optional NDT backend
+
+The source bridge calls [PCL 1.14](https://github.com/PointCloudLibrary/pcl/tree/pcl-1.14.0) NormalDistributionsTransform. PCL uses the BSD license with component-specific notices. Install PCL, Eigen, Boost and FLANN separately under their respective terms. No precompiled bridge, workstation wrapper or vendor source is bundled. The synthetic regression fixture contains numerical outputs. The public MLS sample has Fraunhofer IOSB CC BY-NC-SA 4.0 terms. The aligned airborne map requires separate access and attribution. See NDT.md.

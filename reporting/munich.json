@@ -3,12 +3,12 @@
   "mode": "tables",
   "description": "Two scanners at one instant are registered to a Bavarian airborne map. A simulated position prior fixes an 80 m crop. Each method sees the same prepared points.",
   "protocol": "The crop uses an earlier trajectory position rounded to 10 m. Clouds use 0.5 m voxels and at most 20,000 points each. The local budget is 50 iterations with a nominal 3 m gate. Zero initializes the reference and is excluded from recovery rates.",
-  "limits": "All sites had prior scanner-1 scoring. The historical split contains 29 embargo sites and three test sites. Nearby crops overlap. The results describe this route and cannot establish performance in independent geography.",
+  "limits": "The earlier survey had already scored the scanner 1 data at every site. It assigned 29 sites to the embargo group and three to the test group. Nearby map crops overlap. The results describe this route. Performance on other routes remains unknown.",
   "exclude": [
     "02616"
   ],
-  "exclusion_reason": "This site contributed to the elevation calibration. Removing it checks sensitivity to shared membership. The shared map calibration remains.",
-  "notes": "Geo uses the KITTI model with memory adaptations and native LGR. Normalized native changes the input geometry and retains LGR. Both Plus paths use a gravity-constrained solver, 32 refinements per eligible pair and the same rejection rule. Compute and match distributions differ.",
+  "exclusion_reason": "This scan contributed to the elevation calibration. Excluding it from evaluation shows how much the reported rates depend on including a calibration scan. Both evaluations use the same calibrated map.",
+  "notes": "GeoTransformer uses the KITTI model with memory-saving adaptations and its native pose estimator (LGR). The normalized native pipeline changes the input geometry and retains LGR. Both Plus pipelines use a gravity-constrained solver, 32 refinements per eligible pair, and the same rejection rule. Their computational costs and match distributions differ.",
   "expected": {
     "sites": 32,
     "primary_trials": 8624,

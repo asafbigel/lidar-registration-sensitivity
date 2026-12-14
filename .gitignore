@@ -36,3 +36,10 @@ reporting/.building-*/
 !reporting/munich.json
 !configs/settings.json
 !published/report.pdf
+!study/tests/ndt_expected.json
+/published/ndt/
+*.so
+!published/course/input.zip
+!published/course/report_assets.zip
+
+/published/course/geometry-private.json.gz

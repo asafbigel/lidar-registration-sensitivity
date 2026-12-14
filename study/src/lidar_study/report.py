@@ -248,7 +248,7 @@ def report(output: Path) -> Path:
     actual_global = trials[trials.kind == "global"].groupby("method").size().to_dict()
     cfg = manifest["config"]
     expected = set()
-    local_methods = [name for name in cfg["arms"] if name in ("icp", "plane_icp", "gicp", "vgicp")]
+    local_methods = [name for name in cfg["arms"] if name in ("icp", "plane_icp", "gicp", "vgicp", "ndt")]
     reference_methods = set(local_methods)
     if expected_per_method:
         reference_methods.add("plane_icp")

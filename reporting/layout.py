@@ -43,6 +43,14 @@ def publish(cfg, out, chapters, counts, sites, n):
                 display["sample"] = display["sample"].map(
                     {"All eligible": "Full", "After exclusion": "Reduced"}
                 )
+                if len(display) > 18:
+                    display["Plane / n"] = (
+                        display.success.astype(str) + "/" + display.n.astype(str)
+                    )
+                    display = display.pivot(
+                        index="method", columns="sample", values="Plane / n"
+                    ).reset_index()
+                    display.columns = ["method", "Full plane / n", "Reduced plane / n"]
             if k == "cost":
                 display = frame[["method", "n", "calls", "median_seconds"]]
             if k == "decisions":
@@ -137,7 +145,7 @@ def publish(cfg, out, chapters, counts, sites, n):
     <main><section class="cover" id="top"><div class="hero"><div><div class="eyebrow">Registration study &nbsp; / &nbsp; {name}</div>
     <h1>When does<br>registration<br><em>recover?</em></h1><p>{e(cfg.get("description", "A controlled comparison of registration methods."))}</p>
     <a href="#distance" class="start">Explore the results &nbsp; ↓</a></div>
-    <div class="art"><svg viewBox="0 0 482 441" role="img" aria-label="Recovery grids for the local methods. Detailed values follow in the combined perturbations chapter.">{"".join(art)}</svg>
+    <div class="art"><svg viewBox="0 0 482 {661 if grid.method.nunique() > 4 else 441}" role="img" aria-label="Recovery grids for the local methods. Detailed values follow in the combined perturbations chapter.">{"".join(art)}</svg>
     <small>Offset increases rightward. Yaw increases upward.<br><i class="scale"></i> &nbsp; Recovery from 0 to 100% · zero start omitted</small></div></div>
     <div class="facts">{facts}</div></section>
     <article><aside aria-hidden="true"></aside><div class="steps">{"".join(sections)}</div></article>

@@ -14,6 +14,9 @@ class LocalConfig:
     max_correspondence_distance_m: float = 3.0
     neighbors: int = 20
     threads: int = 4
+    ndt_resolution_m: float = 3.0
+    ndt_step_size: float = 10.0
+    ndt_epsilon: float = 1e-6
 
 
 @dataclass
@@ -117,7 +120,7 @@ class Config:
             raise ValueError("Overlap thresholds must be positive")
         if not 0 < self.fpfh.confidence < 1 or not 0 <= self.reference.min_overlap <= 1:
             raise ValueError("Invalid confidence or overlap fraction")
-        allowed = {"icp", "plane_icp", "gicp", "vgicp", "fpfh", "geotransformer"}
+        allowed = {"icp", "plane_icp", "gicp", "vgicp", "ndt", "fpfh", "geotransformer"}
         if not self.arms or not set(self.arms) <= allowed or len(set(self.arms)) != len(self.arms):
             raise ValueError(f"Choose distinct arms from {sorted(allowed)}")
         if len(self.learned.neighbor_limits) != 5 or min(self.learned.neighbor_limits) <= 0:

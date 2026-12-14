@@ -17,7 +17,7 @@ from .config import Config
 from .data import prepare, read_pcd_header
 from .experiment import run
 from .geometry import perturbations, pose_errors, rigid_transform, transform_points
-from .registration import LOCAL_TYPES, LocalRegistration, fpfh_registration, learned_registration
+from .registration import ALL_LOCAL_TYPES as LOCAL_TYPES, LocalRegistration, fpfh_registration, learned_registration
 from .storage import digest, environment, file_hash, read_json, write_json
 
 ORIGINAL = Path(os.environ.get("LIDAR_RUNTIME", Path(__file__).resolve().parents[2]))

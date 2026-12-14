@@ -19,7 +19,7 @@ def geography(t, rd, add, p):
             lw=1,
             zorder=0,
         )
-    ax.scatter(d.prior_east, d.prior_north, marker="+", color=ink, label="Crop centre")
+    ax.scatter(d.prior_east, d.prior_north, marker="+", color=ink, label="Crop center")
     for (k, v), c in zip(d.groupby("split"), itertools.cycle([teal, orange, blue])):
         ax.scatter(v.east, v.north, color=c, label=k + " (" + str(len(v)) + ")")
     ax.set(aspect="equal", xlabel="East (m)", ylabel="North (m)")
@@ -29,9 +29,9 @@ def geography(t, rd, add, p):
         "sites",
         "Sampling",
         "Where does the search begin?",
-        f"The lines link each site to its crop centre. Horizontal prior errors range from {dist.min():.1f} to {dist.max():.1f} m. The crop stays fixed as the local initial pose changes. Nearby sites may share much of their map.",
+        f"The lines link each site to its crop center. Horizontal prior errors range from {dist.min():.1f} to {dist.max():.1f} m. The crop stays fixed as the local initial pose changes. Nearby sites may share much of their map.",
         f,
-        "Local metric coordinates · colours show the historical split",
+        "Local metric coordinates · colors show the historical split",
         d,
     )
 
@@ -123,7 +123,7 @@ def rescue(h, q, methods, add):
         "rescue",
         "Recovery after a miss",
         "Can a fixed proposal help at a difficult site?",
-        "Each row keeps shared sites where the local method missed at least one start. A site counts once if the independent coarse path finishes within tolerance. This describes potential rescue. It assumes a failure can be identified and does not test a deployed switching rule.",
+        "Each row includes the shared sites where the local method missed at least one start. A site counts once if its stored coarse estimate falls within tolerance. This describes potential rescue. It assumes a failure can be identified and does not test a deployed switching rule.",
         f,
         "Recovered sites / sites with a local miss · plane reference throughout",
         d,
@@ -223,7 +223,7 @@ def uncertainty(h, methods, add):
         "uncertainty",
         "Sampling uncertainty",
         "How stable are the differences?",
-        f"Each interval resamples the {n} observed {unit} with replacement, preserving paired starts within a unit. The dot is the pooled difference. With few units and shared geometry these intervals describe variation in this sample. They cannot establish transfer to a new region.",
+        f"To estimate each interval, we resampled the {n} observed {unit} with replacement and kept the starts within each unit paired. The dot is the pooled difference. With few units and shared geometry these intervals describe variation in this sample. They cannot establish transfer to a new region.",
         f,
         "Illustrative 95% percentile intervals · 4,000 draws · seed 2601",
         d,

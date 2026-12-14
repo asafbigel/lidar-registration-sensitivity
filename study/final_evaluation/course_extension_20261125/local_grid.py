@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from dataclasses import asdict,replace
 import time,traceback
 
-def run_site(task):
+def run_site(task, arms=LOCAL_TYPES):
     scan,stage=task;cfg=config(stage)
     output=ROOT/'local'/stage/f'{scan}.json'
     if output.exists(): return
@@ -22,7 +22,7 @@ def run_site(task):
     Ds=perturbations(cfg.translation_m,cfg.yaw_deg,cfg.directions,cfg.seed+int(scan))
     methods={}
     pivot=np.eye(4);pivot[:3,3]=G[:3,3]
-    for method in LOCAL_TYPES:
+    for method in arms:
         rows=[]
         ref=align.align(method,G)
         T0=ref.transform

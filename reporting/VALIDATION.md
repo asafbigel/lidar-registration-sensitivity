@@ -1,4 +1,6 @@
-# Validation and scope
+# December 9 validation snapshot
+
+See the [current verification record](../published/course/VERIFICATION.md) for the December 14 report.
 
 The Munich build uses previously audited tables from the 25 November extension. Its estimator base is Git f9e74a4b9ce79532d368fc2affb97c1f3bd93bd2. Reporting additions are outside that commit. The private build includes derived site identifiers and local coordinates. Check rights before redistribution. The source-only archive omits the private results.
 

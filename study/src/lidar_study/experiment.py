@@ -19,7 +19,7 @@ from .geometry import (
     world_transform,
 )
 from .registration import (
-    LOCAL_TYPES,
+    ALL_LOCAL_TYPES as LOCAL_TYPES,
     LocalRegistration,
     RegistrationFailure,
     Result,

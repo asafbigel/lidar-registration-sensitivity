@@ -1,11 +1,7 @@
 # פתיחת דוח התוצאות
 
-היכנסו לחשבון GitHub ופתחו את [הגרסה המלאה](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/reports-20261209).
-
-- לצפייה בגלילה הורידו את munich.html ופתחו אותו בדפדפן.
-- לקריאה ישירה פתחו את [הדוח להדפסה](../published/report.pdf).
-- להרצה במחשב אחר הורידו את munich_report_bundle.zip. חלצו את הקובץ, התקינו את התלויות לפי README.md והריצו `./run.sh datasets/munich`.
-- להעברה ל־ChatGPT אפשר לצרף את RESULTS.txt ואת ChatGPT_Audit.zip.
-- להחלפת מאגר יש להכין אותו לפי הפורמט שב־README. פרקי הדוח תלויים בנתונים הזמינים.
-
-המאגר פרטי. אין להפיץ את התוצאות ללא בדיקת הרשאות.
+- [לקריאת ה־PDF](../published/report.pdf)
+- [להורדת ה־HTML](https://github.com/asafbigel/lidar-registration-sensitivity/raw/refs/heads/main/published/munich.html) יש לפתוח את הקובץ בדפדפן. בסוף הנספח אפשר להוריד את 90 טבלאות ה־CSV.
+- [חבילת האיורים והטבלאות](../published/course/report_assets.zip) כוללת גם קובצי LaTeX לשילוב ב־Overleaf.
+- להפקה חוזרת מתוצאות מינכן יש להתקין את התלויות לפי [הוראות המחולל](README.md) ולהריץ מתוך תיקיית reporting את `./run.sh`.
+- שלוש המחשות ענני הנקודות דורשות גישה מורשית לנתוני המקור. הוראות ההפקה המקומית נמצאות בתיעוד המחולל.

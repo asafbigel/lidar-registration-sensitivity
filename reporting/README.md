@@ -1,10 +1,44 @@
 # Registration reports
 
-Build an English scrolling HTML report, a landscape PDF, separate SVG and PNG figures, CSV tables, numerical summaries and SHA-256 checksums. The HTML embeds the charts and data tables. Open index.html directly, including offline. Scroll on a desktop to change the pinned figure. Use Contents, Static view or the ordinary inline layout on phones. The page respects reduced motion. Each chapter offers a data table and CSV download.
+Build an English scrolling HTML report, a print PDF, separate figures, CSV tables, numerical summaries and SHA-256 checksums. The HTML embeds the charts and data tables. Open index.html directly, including offline. Scroll on a desktop to change the pinned figure. Use Contents, Static view or the ordinary inline layout on phones. The page respects reduced motion. Each chapter offers a data table and CSV download.
 
-## Get the Munich tables
+## Build the course report
 
-Run the following from reporting/ after setup, with GitHub CLI signed in to the private repository. This extracts the prepared results into a temporary folder. No sensor files or model weights are required.
+With the dependencies below, run from this directory:
+
+```bash
+./run.sh --out ../course-report
+./run.sh /path/to/munich-tables --html-only --out ../course-html
+```
+
+The default input is datasets/munich when present, otherwise the frozen published/course/input.zip in the repository. Both the HTML and its CSV/ZIP downloads work offline. Use Contents for sections A–H. Scrolling updates the pinned local and coarse figures on a desktop. The PDF expands the methodological and supplementary results. The public build includes 25 figures and 12 table datasets. Use a fresh checkout without a local geometry cache when preparing public outputs.
+
+The four-method sample uses 20 sites and 1,344 starts per method. For an augmented Munich input the builder restores the archived four-method mask. To request the separate five-method report run `./run.sh /path/to/augmented-results --include-ndt --out ../five-method-report`. This requires saved fifth-method trials. For fresh pair inputs the same flag opts into running that solver with `--run-pairs`.
+
+To validate an output use `python tests/check_pdf.py OUTPUT` and `node tests/course_browser.cjs OUTPUT`. To compare against the previous four-method output use `python tests/check_course.py OLD_OUTPUT OUTPUT`. The course-specific narrative applies to the archived Munich study. Other dataset profiles use the general report layout.
+
+## Saved geometry and publication assets
+
+A full Munich build uses 48 frozen input CSVs and the saved primary poses. With authorized access to the extracted experiment archive, run from the reporting directory:
+
+```bash
+python build.py /path/to/munich-tables --geometry-root /path/to/course_extension_20261125 --out ../munich-results
+python tests/check_assets.py ../munich-results /path/to/munich-tables /path/to/course_extension_20261125
+```
+
+For repeated local builds, the optional private display cache lives in `published/course/geometry-private.json.gz`. The command below creates it at a fresh path. The Git ignore rule keeps this derivative of the point clouds private. A tables-only build without the archive or cache identifies the unavailable examples in the report.
+
+```bash
+python geometry_examples.py /path/to/course_extension_20261125 /path/to/munich-tables/tables ../published/course/geometry-private.json.gz
+```
+
+Use the main HTML for scrolling and the A4 PDF for reading. For writing, use the generated `report_assets/` directory. The figures and point_cloud_examples folders contain vector PDF, SVG, 300 dpi PNG and plotting CSVs. The projected point CSVs contain display samples in metres. The selection file identifies the trial, rule, pose matrices and input hashes. These assets require the same sharing permissions as the underlying geometry. Captions have matching base names. Tables are available in CSV, Markdown and grouped LaTeX longtables. Add `\usepackage{longtable,array}` to the preamble and use `\input{tables/local_results.tex}` or another table file. Use CSVs for full precision and read scan IDs as strings to preserve their leading zeros. The manifest names the metric, reference and sample. The Appendix ZIP contains source tables and the report summaries.
+
+The upper bound for rescue maps one fixed coarse result per pair onto local misses at that site. All four methods use the same 20 sites and 1,344 starts per method. The standalone coarse table uses 30 eligible pairs per arm. Geometric fit is directional. Pose errors relative to a method's own T0 measure return to that endpoint.
+
+## Get the historical Munich tables
+
+Run the following from reporting/ after setup, to inspect the earlier release using GitHub CLI. This extracts the prepared results into a temporary folder. No sensor files or model weights are required.
 
 ```bash
 work=$(mktemp -d)
@@ -20,11 +54,11 @@ In this checkout the registration engine is in the repository root. The standalo
 From this directory, after setup, select a dataset by changing the one directory argument.
 
 ```bash
-./run.sh datasets/munich
+./run.sh
 ./run.sh /path/to/another/prepared-results-directory
 ```
 
-The private bundle includes the Munich inputs. The source-only bundle omits observations and results. Each output under reports/ can itself be used as a tables-mode input. A repeated default build gets a timestamped destination. Explicit --out paths must be new. Use --html-only to skip Chromium. If printing fails, the printed working directory retains the completed HTML. After repairing browser setup, run node print.cjs PATH or rebuild.
+The repository includes the Munich results in published/course/input.zip. The default command reads the ZIP directly. Each output under reports/ can itself be used as a tables-mode input. A repeated default build gets a timestamped destination. Explicit --out paths must be new. Use --html-only to skip Chromium. If printing fails, the printed working directory retains the completed HTML. After repairing browser setup, run node print.cjs PATH or rebuild.
 
 ## Setup on a new computer
 
@@ -36,7 +70,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 npm install
 npx playwright install chromium
-./run.sh datasets/munich
+./run.sh
 ```
 
 Set CHROMIUM_PATH to a compatible installed browser if needed. The generated HTML and PDF do not require these tools for viewing. REPORT_PYTHON overrides the interpreter. The workstation-specific here.sh is intentionally outside the portable bundles.
@@ -102,4 +136,8 @@ mkdir -p qa
 node tests/browser.cjs reports/munich
 ```
 
-The synthetic fixture is a software check only. The browser test uses the Munich chapters. It checks desktop scroll changes, small viewports, reduced motion, offline loading and static tables. The PDF check needs pdftotext. Compare SHA256SUMS using sha256sum -c from the report folder. Timing, PDF metadata and rendering may differ across hosts. The private bundle contains site-level results and is intended for authorized review.
+The synthetic fixture is a software check only. The browser test uses the Munich chapters. It checks desktop scroll changes, small viewports, reduced motion, offline loading and static tables. The PDF check needs pdftotext. Compare SHA256SUMS using sha256sum -c from the report folder. Timing, PDF metadata and rendering may differ across hosts. Keep cloud inputs and derived point samples in an authorized workspace.
+
+## Optional fifth local method
+
+See [NDT reproduction](../NDT.md). Tables mode includes the fifth method when requested. The Munich extension includes both cohort summaries. For genuinely new prepared pairs, build PCL support and pass `--include-ndt`. The explicit `--run-pairs` option runs all selected methods. Never use that option to extend archived results. Use the NDT-only sidecar for those.

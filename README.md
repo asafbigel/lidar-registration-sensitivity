@@ -2,11 +2,19 @@
 
 Research project for Deep Learning for 3D Computer Vision, Hebrew University of Jerusalem.
 
-[Read the PDF](published/report.pdf) · [Download the scrolling report](https://github.com/asafbigel/lidar-registration-sensitivity/releases/download/reports-20261209/munich.html) · [Download code, tables and figures](https://github.com/asafbigel/lidar-registration-sensitivity/releases/download/reports-20261209/munich_report_bundle.zip) · [Rebuild the report](reporting/README.md)
+## Course research report
 
-Open the downloaded HTML locally. It works offline and includes downloadable data for each of the 21 figures.
+[Read the PDF](published/report.pdf) · [Download the scrolling HTML report](https://github.com/asafbigel/lidar-registration-sensitivity/raw/refs/heads/main/published/munich.html) · [Download figures and tables](https://github.com/asafbigel/lidar-registration-sensitivity/raw/refs/heads/main/published/course/report_assets.zip)
+
+The December 14 report compares point ICP, point-to-plane ICP, GICP and VGICP. It covers local recovery, coarse proposals, potential rescue of failed starts, runtime and parameter sensitivity. The appendix includes paired comparisons, uncertainty, convergence, calibration sensitivity and site-level results. Open the downloaded HTML file in a browser to scroll through the figures or download all 90 CSV tables.
+
+The [writing assets](published/course/report_assets.zip) contain 25 figures in vector PDF, SVG and 300 dpi PNG with plotting CSVs and captions, plus 12 tables in CSV, Markdown and LaTeX. The manifest records each file’s sample, reference, units and checksum. Three additional point-cloud illustrations and their associated measurements require authorized access to the prepared scans and poses.
+
+After [installing the reporting dependencies](reporting/README.md#setup-on-a-new-computer), run `python reporting/build.py --out ../course-report` from the repository root. The builder reads [frozen results](published/course/input.zip) and generates the report without running registration. See the [verification record](published/course/VERIFICATION.md). The [optional fifth method](NDT.md) requires the explicit extension flag and separate data.
 
 ## Results
+
+
 
 **Point-to-plane ICP and GICP recovered about half of the matched starts.** With no injected yaw error, point-to-plane ICP recovered 54 of 60 starts at a 5 m offset, 15 of 60 at 10 m and none at 20 m. Both multi-proposal pipelines recovered **7 of 30 eligible sites**, with only three successes in common.
 
@@ -67,10 +75,10 @@ Excluding scan `02616`, which contributed to elevation calibration, leaves both 
 
 The archived replay reproduced **35 CSV tables, two figures and two JSON files byte for byte**. The recorded test run passed 27 tests with zero failures or skips. See the [verification record](published/SUBMISSION_VERIFICATION.md) for versions, commands and remaining checks.
 
-- [Report release](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/reports-20261209) contains the tables, transformations, audit, portable source and checksums.
+- [December 9 archive](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/reports-20261209) contains the tables, transformations, audit, portable source and checksums.
 - [Earlier results release](https://github.com/asafbigel/lidar-registration-sensitivity/releases/tag/research-results-20261209) preserves the previous snapshot.
 
-Keep site-level material private. The report can be rebuilt from the supplied tables. Full pose replay requires the separately authorized archive. Raw clouds, restricted scene overlays, workstation logs, credentials and weights are excluded. Fresh GPU execution and installation on another machine remain unverified.
+The public report uses the derived tables from the December 9 archive. Full pose replay requires the separately authorized archive. Raw clouds, restricted scene overlays, workstation logs, credentials and weights are excluded. Fresh GPU execution and installation on another machine remain unverified.
 
 ## Experiment
 

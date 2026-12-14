@@ -1,6 +1,6 @@
 """Build a fresh report. No estimator is invoked in tables mode."""
 
-import argparse, hashlib, json, os, shutil, subprocess, tempfile
+import argparse, hashlib, json, os, shutil, subprocess, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -13,7 +13,7 @@ def sha(p):
 
 def build():
     p = argparse.ArgumentParser()
-    p.add_argument("dataset", nargs="?", default=str(ROOT / "datasets/munich"))
+    p.add_argument("dataset", nargs="?", default=None)
     p.add_argument("--out", type=Path)
     p.add_argument(
         "--run-pairs",
@@ -21,8 +21,35 @@ def build():
         help="Explicitly run registration on prepared new pairs",
     )
     p.add_argument("--html-only", action="store_true")
+    p.add_argument(
+        "--include-ndt",
+        action="store_true",
+        help="Include the optional fifth local method",
+    )
+    p.add_argument(
+        "--geometry-root",
+        type=Path,
+        help="Authorized course_extension_20261125 directory with saved pairs and poses",
+    )
     args = p.parse_args()
-    d = Path(args.dataset).resolve()
+    bundled = ROOT.parent / "published/course/input.zip"
+    d = Path(args.dataset or ROOT / "datasets/munich").resolve()
+    input_tmp = None
+    if not args.dataset and not d.is_dir() and bundled.is_file():
+        input_tmp = tempfile.TemporaryDirectory()
+        d = Path(input_tmp.name) / "munich"
+        with zipfile.ZipFile(bundled) as z:
+            for member in z.namelist():
+                path = Path(member)
+                if not (
+                    member
+                    in {"dataset.json", "geography.json", "failure_examples.json"}
+                    or (path.parent == Path("tables") and path.suffix == ".csv")
+                ):
+                    p.error("Unexpected file in the bundled course dataset")
+                target = d / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(z.read(member))
     if d.is_file():
         d = d.parent
     if not (d / "dataset.json").is_file():
@@ -60,7 +87,11 @@ def build():
             for k in ["failure_examples.json", "geography.json"]:
                 if (d / k).exists():
                     shutil.copy2(d / k, out / k)
+            from selection import select_tables
+
+            cfg = select_tables(cfg, out / "tables", args.include_ndt)
         elif cfg["mode"] == "pairs":
+            cfg = dict(cfg, include_ndt=args.include_ndt)
             if not args.run_pairs:
                 p.error("Prepared pairs require --run-pairs. No registration started.")
             from pairs import run
@@ -70,7 +101,7 @@ def build():
             p.error("Unknown dataset mode")
         from story import render
 
-        render(cfg, out)
+        render(cfg, out, geometry_root=args.geometry_root)
         (out / "dataset.json").write_text(
             json.dumps(
                 {
@@ -92,6 +123,8 @@ def build():
             )
         )
     out.rename(dest)
+    if input_tmp:
+        input_tmp.cleanup()
     print(dest / "index.html")
     if not args.html_only:
         print(dest / "report.pdf")
