@@ -86,6 +86,10 @@ Each observation combines two TUM-MLS-2016 scanners at one scan ID. The referenc
 
 Recovery means translation below 1 metre and absolute yaw below 5 degrees relative to an eligible optimizer reference. The georeference is a separate comparison. Starts within a location share geometry. A fixed-pair coarse prediction counts once. Report the original LGR estimator, memory adapter and optional gravity-constrained solver separately.
 
+## Prepare TUM data and inspect the initial pose
+
+The [preparation guide](study/map/README.md) covers public downloads, two-scanner fusion, aerial reconstruction, vertical calibration, cropping, sampling, controlled translation and yaw, and CloudCompare layers. The public sample supports a 30-pair demonstration. A separate path checks the original 32 sites against an authorized archive.
+
 ## Test without research data
 
 Use Python 3.12 on Linux. Run from the repository root.
@@ -137,7 +141,7 @@ Each fresh run records its own outputs and failures. The replay command evaluate
 - [Experiment scripts](study/final_evaluation/course_extension_20261125) cover site selection, preparation, the local grid, global estimators, integrity checks and analysis.
 - [Registration library](study/src/lidar_study) implements adapters, geometry, metrics and data handling.
 - [Earlier solver experiments](study/analysis) and the November pipeline support the custom comparison. Historical scripts assume the original study layout and additional manifests. Run them only in separate working copies.
-- [Map reconstruction](study/map) requires authorized mapping assets, geodetic grids and calibration metadata. Use the separate reconstruction requirements. LIDAR_DATA points to aligned data, LIDAR_PF to the earlier survey workspace and LIDAR_RUNTIME to the registration runtime. LIDAR_PROPOSAL is used only by the earlier study driver.
+- [Public reconstruction](study/map/README.md) has a standalone CPU environment. Historical audits require the authorized assets and calibration records. LIDAR_DATA points to aligned data, LIDAR_PF to the earlier survey workspace and LIDAR_RUNTIME to the registration runtime. LIDAR_PROPOSAL is used only by the earlier study driver.
 - summarize.py regenerates additional summaries from local.csv and coarse.csv in a working copy of the archive's audit directory.
 - [Attribution and data access](THIRD_PARTY.md) describes external dependencies.
 

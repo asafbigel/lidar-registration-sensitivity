@@ -1,0 +1,5 @@
+numpy==1.26.4
+scipy==1.14.1
+laspy==2.7.0
+lazrs==0.8.2
+pyproj==3.8.0

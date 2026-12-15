@@ -62,6 +62,8 @@ python run_baselines.py --arm ndt --scan 02634
 
 ## Three-second public route
 
+The [TUM preparation guide](study/map/README.md) builds the aligned aerial PLY and downloads the ZIP used here. The submap below follows a separate protocol.
+
 Use either a historical prepared directory or the [Fraunhofer sample](https://obj-web.iosb.fraunhofer.de/content/3d-sensordaten/testdaten/tum-mls-2016/mls1tumcc3sec.zip) and a separately supplied aligned aerial PLY. Raw import additionally needs open3d==0.19.0. Add --prepare-only to check preparation without alignment. Each invocation requires fresh output.
 
 ```sh
